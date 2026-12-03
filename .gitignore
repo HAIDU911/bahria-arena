@@ -1,0 +1,30 @@
+# Environment & local secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# ASP.NET Core / .NET build artifacts & local overrides
+**/bin/
+**/obj/
+*.user
+*.suo
+.vs/
+backend/Api/appsettings.Development.json
+backend/Api/appsettings.Local.json
+
+# Node / Vite / Playwright
+**/node_modules/
+frontend/dist/
+frontend/.vite/
+e2e/playwright-report/
+e2e/test-results/
+playwright-report/
+test-results/
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+*.log
