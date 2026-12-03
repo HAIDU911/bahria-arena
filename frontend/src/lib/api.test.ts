@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, api, buildUrl, configureApi, fieldError, newIdempotencyKey } from './api';
+import { ApiError, api, buildUrl, configureApi, fieldError, newIdempotencyKey, parseFilename } from './api';
+
+/** jsdom's Blob has no async readers, so read it through FileReader (supported in both jsdom and browsers). */
+const readBlob = (blob: Blob) => new Promise<string>((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result));
+  reader.onerror = () => reject(reader.error);
+  reader.readAsText(blob);
+});
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
@@ -50,7 +58,16 @@ describe('api client', () => {
 
   it('reads the filename from Content-Disposition for CSV downloads', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('a,b', { status: 200, headers: { 'Content-Disposition': 'attachment; filename="users-2026.csv"' } }));
-    const d = await api.download('/api/admin/exports/users', {}); expect(d.filename).toBe('users-2026.csv'); expect(await d.blob.text()).toBe('a,b');
+    const d = await api.download('/api/admin/exports/users', {}); expect(d.filename).toBe('users-2026.csv'); expect(await readBlob(d.blob)).toBe('a,b');
+  });
+
+  it('sanitizes the export filename against path traversal and header noise', () => {
+    expect(parseFilename('attachment; filename="../../etc/passwd"')).toBe('passwd');
+    expect(parseFilename('attachment; filename="C:\\temp\\users.csv"')).toBe('users.csv');
+    expect(parseFilename("attachment; filename*=UTF-8''users%20all.csv")).toBe('users all.csv');
+    expect(parseFilename('attachment; filename="a\r\nb.csv"')).toBe('ab.csv');
+    expect(parseFilename('attachment; filename=".."')).toBe('export.csv');
+    expect(parseFilename(null)).toBe('export.csv');
   });
 
   it('generates unique 32-char idempotency keys', () => {

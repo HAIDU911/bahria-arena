@@ -63,12 +63,23 @@ export const api = {
   /** CSV export: returns a Blob + the server-suggested filename. */
   async download(path: string, body: unknown): Promise<{ blob: Blob; filename: string }> {
     const res = await request('POST', path, { body });
-    const cd = res.headers.get('Content-Disposition') ?? '';
-    const m = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(cd);
-    return { blob: await res.blob(), filename: m?.[1] ?? 'export.csv' };
+    return { blob: await res.blob(), filename: parseFilename(res.headers.get('Content-Disposition'), 'export.csv') };
   },
   publicGet<T>(path: string, params?: Params) { return api.get<T>(path, params, false); },
 };
+
+/**
+ * Reads the filename from a Content-Disposition header and makes it safe to save:
+ * drops any directory part, quotes, control characters and a leading dot.
+ */
+export function parseFilename(header: string | null, fallback = 'export.csv'): string {
+  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(header ?? '');
+  let decoded = match?.[1] ?? '';
+  try { decoded = decodeURIComponent(decoded); } catch { /* keep the raw value if it is not valid percent-encoding */ }
+  const raw = decoded.split(/[\\/]/).pop() ?? '';
+  const safe = raw.replace(/[\u0000-\u001f\u007f"<>|:*?]/g, '').trim().replace(/^\.+/, '');
+  return safe.length > 0 ? safe.slice(0, 200) : fallback;
+}
 
 /** Maps server validation errors like `players[2].enrollmentNo` to form fields. */
 export function fieldError(err: unknown, key: string): string | undefined {

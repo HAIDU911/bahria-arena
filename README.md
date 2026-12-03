@@ -10,7 +10,7 @@
 
 | Layer | Technology | Notes |
 |---|---|---|
-| **Frontend** | React 18, TypeScript, Vite 5, React Router 6, TanStack Query 5 | 4 role-isolated shells, 5 home variants, PKCE Google OAuth via `@supabase/supabase-js` |
+| **Frontend** | React 18, TypeScript, Vite 5, React Router 7, TanStack Query 5 | 4 role-isolated shells, 5 home variants, PKCE Google OAuth via `@supabase/supabase-js` |
 | **Backend API** | ASP.NET Core 8 (Minimal APIs), .NET 8 | Clean architecture (`Domain`, `Application`, `Contracts`, `Infrastructure`, `Api`) |
 | **Data Access** | Dapper + Npgsql | Parameterized SQL only, `MatchNamesWithUnderscores`, optimistic `version` checks |
 | **Database & Auth** | Supabase PostgreSQL + Supabase Auth (Google OAuth) | RLS on every table, safe public SQL views, least-privilege `sportsweek_api` role |
