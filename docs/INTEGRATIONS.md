@@ -46,4 +46,4 @@ Only verified, active users get email; the same event is never queued twice.
 - Sentry (free tier) can be added later for browser errors; not wired yet.
 
 ## 6. GitHub (CI/CD)
-`.github/workflows/ci.yml` runs on every push (backend build+tests+vulnerability scan, frontend typecheck+tests+build, contract check, database migrations+security tests, secret scan). `deploy-backend-azure.yml` deploys the API when you set two secrets (see DEPLOYMENT.md §4A).
+`.github/workflows/ci.yml` runs on every push (backend build+tests+vulnerability scan, frontend typecheck+tests+build, contract check, database migrations+security tests, secret scan).

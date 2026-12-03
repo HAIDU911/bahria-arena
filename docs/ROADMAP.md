@@ -18,6 +18,7 @@
 - Team approval and all tournament operations belong to the **Scorer** role. The Admin stays strictly read-only.
 - Stakeholder role exists in the backend but has no dashboard yet (lands on the public site).
 - Seeding is by registration time (earliest = top seed). A manual seeding screen is a possible later addition.
+- Deployment/hosting is out of scope for now; it will be handled separately later.
 
 ## Known gaps / next
 1. First real `dotnet build` of `Api`/`Infrastructure` (verified only against stubs) and first real Google login.

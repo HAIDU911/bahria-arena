@@ -57,19 +57,16 @@ For **every rule in `docs/LOGIC_AUDIT.md`** confirm a unit test exists and passe
 - [ ] Run OWASP ZAP baseline against staging; fix highs. Test: token tampering, IDOR on every `{id}` route with a second account, rate-limit exhaustion, CSV formula injection, oversized bodies.
 - [ ] `dotnet list package --vulnerable`, `npm audit --omit=dev`, gitleaks — all clean.
 - [ ] Backups: Supabase Free has **no automatic backups** → schedule `pg_dump` (GitHub Action cron) to private storage; perform and record one restore drill.
-- **Done when:** the checklist in `docs/DEPLOYMENT.md §8` is fully ticked.
+- **Done when:** dependency and secret scans are clean, ZAP highs are fixed, and a `pg_dump` restore drill is recorded.
 
 ### Phase F — Performance
 - [ ] Load test 300 concurrent viewers on `/api/public/home` (k6): p95 < 500 ms, error rate < 1 %. If needed raise the public cache or put a CDN in front.
 - [ ] Confirm indexes with `EXPLAIN` for the admin lists at 5 000 users / 20 000 players.
 
-### Phase G — Deploy & operate
-- [ ] Follow `docs/DEPLOYMENT.md` (free stack). Smoke-test production with the script in §7.
-- [ ] Monitoring: uptime ping on `/health/ready`, alert on failures; read structured logs; set an on-call owner for event week.
-- [ ] Dry run: simulate a full event (16 teams) on staging with real people.
+> Deployment and hosting are intentionally out of scope for now. They will be planned and executed separately.
 
 ## 4. Deliverables
-Green CI · deployed staging + production · updated docs · `docs/LOGIC_AUDIT.md` with every rule ↔ test · runbooks (`supabase/runbooks`) · a short handover video/notes for operators.
+Green CI · updated docs · `docs/LOGIC_AUDIT.md` with every rule ↔ test · runbooks (`supabase/runbooks`) · a short handover video/notes for operators.
 
 ## 5. Working rules
 Small PRs. Tests before fixes. Never weaken a rule to make a test pass. If a requirement is ambiguous, pick the safer behavior, document it in `docs/ROADMAP.md`, and flag it. Report honestly what was **not** verified.
