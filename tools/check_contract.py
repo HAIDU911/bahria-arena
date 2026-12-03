@@ -2,8 +2,8 @@
 """Fails if the frontend TypeScript types drift from the backend C# DTOs (field names, camelCase JSON)."""
 import re, sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
-cs = (root / 'backend/Contracts/Dtos.cs').read_text()
-ts = (root / 'frontend/src/lib/types.ts').read_text()
+cs = (root / 'apps/backend/Contracts/Dtos.cs').read_text()
+ts = (root / 'apps/frontend/src/lib/types.ts').read_text()
 
 def split_top(s, sep=','):
     out, depth, cur = [], 0, ''

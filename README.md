@@ -57,8 +57,8 @@ Supabase PostgreSQL (RLS on all tables, public views without PII, audit immutabi
 
 | Path | Contents |
 |---|---|
-| `frontend/` | React + TypeScript + Vite SPA: `src/lib/` (API client, auth, hooks, state helpers, DTO types), `src/components/` (design system UI kit, bracket/fixture views, layouts, `RequireRole`), `src/pages/` (`public`, `auth`, `captain`, `ops`, `admin`, `home-variants`), and `dev-mock/server.mjs` |
-| `backend/` | `SportsWeek.sln` — `Domain`, `Application`, `Contracts`, `Infrastructure`, `Api` (endpoints, middleware, auth, `EmailOutboxWorker`), and `Tests` (108 xUnit tests incl. ~2,500 randomized tournament simulations) |
+| `apps/frontend/` | React + TypeScript + Vite SPA: `src/lib/` (API client, auth, hooks, state helpers, DTO types), `src/components/` (design system UI kit, bracket/fixture views, layouts, `RequireRole`), `src/pages/` (`public`, `auth`, `captain`, `ops`, `admin`, `home-variants`), and `dev-mock/server.mjs` |
+| `apps/backend/` | `SportsWeek.sln` — `Domain`, `Application`, `Contracts`, `Infrastructure`, `Api` (endpoints, middleware, auth, `EmailOutboxWorker`), and `Tests` (108 xUnit tests incl. ~2,500 randomized tournament simulations) |
 | `supabase/` | `migrations/` (`0001`–`0008`), `seed.sql` (optional dev demo data), `tests/security_tests.sql` & `sql-harness/`, and `runbooks/reset_demo_data.sql` |
 | `e2e/` | 35 Playwright end-to-end browser flows |
 | `tools/` | `check_contract.py` — compares 29 backend C# DTOs against frontend TypeScript types to prevent API drift |
@@ -136,20 +136,20 @@ See [docs/SECURITY.md](docs/SECURITY.md) for the full threat register and pre-pr
 
 Terminal 1 (in-memory mock API on `:5000`):
 ```bash
-cd frontend
+cd apps/frontend
 npm install
 npm run mock-api
 ```
 
 Terminal 2 (Vite UI with role picker for `Captain` / `Scorer` / `Admin` on `:5173`):
 ```bash
-cd frontend
+cd apps/frontend
 # macOS / Linux:
 npm run dev:mock
 ```
 On Windows PowerShell:
 ```powershell
-cd frontend
+cd apps/frontend
 $env:VITE_AUTH_MODE="mock"
 $env:VITE_API_BASE_URL="http://localhost:5000"
 npm run dev
@@ -159,12 +159,12 @@ npm run dev
 
 1. **Supabase Setup:** Create a Supabase project, enable **Google** under *Authentication → Providers*, and add `http://localhost:5173/auth/callback` under *Authentication → URL Configuration → Redirect URLs*.
 2. **Database Migrations:** Run `supabase/migrations/0001` through `0008` in order in the Supabase SQL Editor (update the `CHANGE_ME_BEFORE_APPLYING` password in `0005_api_role.sql` first).
-3. **Backend Config:** Copy settings from `.env.example` into `backend/Api/appsettings.Development.json` (gitignored) or environment variables:
+3. **Backend Config:** Copy settings from `.env.example` into `apps/backend/Api/appsettings.Development.json` (gitignored) or environment variables:
    - `Supabase__Url`
    - `ConnectionStrings__Supabase` (use the Supabase **Session pooler** connection string with user `sportsweek_api.<project-ref>`)
    - `Auth__Admins__0` / `Auth__Scorers__0` *(note: `Admins` takes precedence over `Scorers`, so use separate Gmail addresses if you want to test both roles)*
    ```bash
-   cd backend
+   cd apps/backend
    dotnet restore
    dotnet test Tests
    dotnet run --project Api
@@ -172,7 +172,7 @@ npm run dev
    Verify `GET http://localhost:5000/health/ready`.
 4. **Frontend Config:**
    ```bash
-   cd frontend
+   cd apps/frontend
    cp .env.example .env.local
    # Set VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_API_BASE_URL=http://localhost:5000, VITE_AUTH_MODE=supabase
    npm install
@@ -186,10 +186,10 @@ npm run dev
 
 ```bash
 # Backend unit & simulation tests (108 tests)
-cd backend && dotnet test Tests
+cd apps/backend && dotnet test Tests
 
 # Frontend typecheck, unit tests, and production build
-cd frontend && npm run typecheck && npm test && npm run build
+cd apps/frontend && npm run typecheck && npm test && npm run build
 
 # DTO contract check (C# Contracts <-> TypeScript types)
 python3 tools/check_contract.py

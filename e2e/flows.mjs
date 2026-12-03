@@ -1,5 +1,5 @@
 // End-to-end flows against the DEV MOCK API (or a real stack with VITE_AUTH_MODE=mock off — adapt login).
-// Run: node e2e/flows.mjs   (requires `npm run mock-api` and `npm run dev:mock` in frontend/, and playwright installed)
+// Run: node e2e/flows.mjs   (requires `npm run mock-api` and `npm run dev:mock` in apps/frontend/, and playwright installed)
 import { createRequire } from 'node:module';
 const require = createRequire(process.env.PW_MODULES ?? '/opt/npm-tools/node_modules/');
 const { chromium } = require('playwright');

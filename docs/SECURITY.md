@@ -24,7 +24,7 @@
 | Lost updates / double-submit scoring | Optimistic `version` on every fixture/team change, all-or-nothing save | `Stale_version_is_rejected…`, SQL harness |
 | Overbooked venue / double-booked team | Clash detector before save | `Scheduling_detects_venue_and_team_clashes…`, e2e |
 | Secrets in the browser | Only `VITE_SUPABASE_URL`, anon key and API URL; DB and service keys are server-only | `.env.example` |
-| Mock auth leaking into production | Mock mode requires `VITE_AUTH_MODE=mock`, shows a banner on every page, and the real API never accepts `mock-*` tokens | `frontend/src/lib/config.ts` |
+| Mock auth leaking into production | Mock mode requires `VITE_AUTH_MODE=mock`, shows a banner on every page, and the real API never accepts `mock-*` tokens | `apps/frontend/src/lib/config.ts` |
 | XSS | React escapes output; no `dangerouslySetInnerHTML`; API sends `Content-Security-Policy: default-src 'none'`. Serve the SPA with a CSP (`script-src 'self'`, `connect-src` = API + Supabase) | host config |
 
 ## Operational requirements before production (not yet done)

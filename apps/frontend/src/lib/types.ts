@@ -1,4 +1,4 @@
-// Mirrors backend/Contracts/Dtos.cs (camelCase JSON). Keep in sync with docs/API.md.
+// Mirrors apps/backend/Contracts/Dtos.cs (camelCase JSON). Keep in sync with docs/API.md.
 export type Role = 'Captain' | 'Scorer' | 'Stakeholder' | 'Admin';
 export type TeamStatus = 'Pending' | 'Approved' | 'Rejected' | 'Withdrawn';
 export type FixtureStatus = 'Pending' | 'Ready' | 'Scheduled' | 'Live' | 'Completed' | 'Walkover' | 'DoubleForfeit' | 'Abandoned' | 'Bye';

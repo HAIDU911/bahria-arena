@@ -1,6 +1,6 @@
 # Logic audit — every business rule and the test that proves it
 
-Found during the pre-production audit (🔧 = bug found and fixed). Test names are in `backend/Tests/*.cs` unless noted; DB = `supabase/tests/security_tests.sql`; E2E = `e2e/flows.mjs`.
+Found during the pre-production audit (🔧 = bug found and fixed). Test names are in `apps/backend/Tests/*.cs` unless noted; DB = `supabase/tests/security_tests.sql`; E2E = `e2e/flows.mjs`.
 
 ## Ownership & roles
 | Rule | Test |
