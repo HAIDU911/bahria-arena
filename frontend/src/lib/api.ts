@@ -63,7 +63,11 @@ export const api = {
   /** CSV export: returns a Blob + the server-suggested filename. */
   async download(path: string, body: unknown): Promise<{ blob: Blob; filename: string }> {
     const res = await request('POST', path, { body });
-    return { blob: await res.blob(), filename: parseFilename(res.headers.get('Content-Disposition'), 'export.csv') };
+    // Build the Blob from bytes ourselves: Response.blob() may come from another realm (jsdom tests),
+    // and a cross-realm Blob cannot be read or saved reliably.
+    const bytes = await res.arrayBuffer();
+    const type = res.headers.get('Content-Type') ?? 'text/csv;charset=utf-8';
+    return { blob: new Blob([bytes], { type }), filename: parseFilename(res.headers.get('Content-Disposition'), 'export.csv') };
   },
   publicGet<T>(path: string, params?: Params) { return api.get<T>(path, params, false); },
 };

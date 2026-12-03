@@ -62,7 +62,7 @@ Supabase PostgreSQL (RLS on all tables, public views without PII, audit immutabi
 | `supabase/` | `migrations/` (`0001`–`0008`), `seed.sql` (optional dev demo data), `tests/security_tests.sql` & `sql-harness/`, and `runbooks/reset_demo_data.sql` |
 | `e2e/` | 35 Playwright end-to-end browser flows |
 | `tools/` | `check_contract.py` — compares 29 backend C# DTOs against frontend TypeScript types to prevent API drift |
-| `docs/` | `ARCHITECTURE.md`, `API.md`, `SECURITY.md`, `INTEGRATIONS.md`, `LOGIC_AUDIT.md`, `PRODUCTION_PROMPT.md`, `ROADMAP.md`, `STITCH_FRONTEND_PROMPT.md`, and `screenshots/` |
+| `docs/` | `ARCHITECTURE.md`, `API.md`, `SECURITY.md`, `INTEGRATIONS.md`, `LOGIC_AUDIT.md`, `ROADMAP.md` |
 | `.github/workflows/` | `ci.yml` (backend, frontend, contract check, PostgreSQL 16 migration/security tests, gitleaks secret scan) |
 
 ---
