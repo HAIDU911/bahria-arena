@@ -9,16 +9,15 @@
 | 4 | Public + captain API (registration, notifications, withdraw) | ✅ |
 | 5 | Admin read-only console API | ✅ |
 | 5b | **Operator desk**: team review, lifecycle, generation, scheduling, live scoring, withdrawal, regeneration | ✅ 15 service tests + SQL verified on PostgreSQL |
-| 6 | **Frontend**: 4 shells, 30+ routes, design system, bracket, role guards | ✅ builds, 46 unit tests, 35 browser flows (against dev mock API) |
-| 6b | Sports catalog CRUD, draft delete, demo-data reset runbook, pre-production logic audit (7 bugs fixed), email outbox worker (SMTP/Resend) | ✅ 108 tests · SQL verified |
+| 6 | **Frontend**: 4 shells, 30+ routes, design system, bracket, role guards | ✅ builds, 48 unit tests, 42 browser flows (against dev mock API) |
+| 6b | Sports catalog CRUD, draft delete, demo-data reset runbook, pre-production logic audit (7 bugs fixed), email outbox worker (SMTP/Resend) | ✅ 136 tests · SQL verified |
 | 7 | Realtime push, manual seeding editor, stakeholder dashboard, sport-specific scoring | ⏳ |
-| 8 | Load test (300 users), pen test, restore drill, sign-off | ⏳ |
+| 8 | **Later:** hosting/deployment (`docs/later/DEPLOYMENT.md`), load test (300 users), pen test, restore drill, sign-off | ⏳ parked on purpose |
 
 ## Decisions taken
 - Team approval and all tournament operations belong to the **Scorer** role. The Admin stays strictly read-only.
 - Stakeholder role exists in the backend but has no dashboard yet (lands on the public site).
 - Seeding is by registration time (earliest = top seed). A manual seeding screen is a possible later addition.
-- Deployment/hosting is out of scope for now; it will be handled separately later.
 
 ## Known gaps / next
 1. First real `dotnet build` of `Api`/`Infrastructure` (verified only against stubs) and first real Google login.

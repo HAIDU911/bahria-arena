@@ -1,5 +1,5 @@
 // End-to-end flows against the DEV MOCK API (or a real stack with VITE_AUTH_MODE=mock off — adapt login).
-// Run: node e2e/flows.mjs   (requires `npm run mock-api` and `npm run dev:mock` in apps/frontend/, and playwright installed)
+// Run: node e2e/flows.mjs   (requires `npm run mock-api` and `npm run dev:mock` in frontend/, and playwright installed)
 import { createRequire } from 'node:module';
 const require = createRequire(process.env.PW_MODULES ?? '/opt/npm-tools/node_modules/');
 const { chromium } = require('playwright');
@@ -77,6 +77,16 @@ const visible = async (page, text, t = 4000) => page.getByText(text, { exact: fa
   await p.getByRole('button', { name: 'Export CSV' }).click(); await p.getByLabel(/Include sensitive/).check(); await p.getByRole('button', { name: 'Download' }).click();
   ok(await visible(p, 'at least 10 characters'), 'sensitive export without a reason is refused');
   await p.goto(base + '/workspace/audit'); await p.waitForLoadState('networkidle'); ok(await visible(p, 'admin.user.revealed_email'), 'the reveal appears in the audit log'); await c.close(); }
+
+// ---- one account, two roles: switch (server re-verifies) + stakeholder is read-only aggregates
+{ const [c, p] = await as('dual'); await p.goto(base + '/workspace/dashboard'); await p.waitForLoadState('networkidle');
+  ok(await p.getByLabel('Acting as').isVisible(), 'an account with two roles sees the "Acting as" switch');
+  await p.getByLabel('Acting as').selectOption('Scorer'); ok(await p.waitForURL(/\/ops/, { timeout: 4000 }).then(() => true, () => false), 'switching to Scorer lands on the operator desk');
+  await p.goto(base + '/workspace/dashboard'); await p.waitForLoadState('networkidle'); ok(p.url().includes('/forbidden'), 'while acting as Scorer the admin console is forbidden (one role at a time)');
+  await p.goto(base + '/ops'); await p.waitForLoadState('networkidle'); await p.getByLabel('Acting as').selectOption('Admin'); ok(await p.waitForURL(/\/workspace\/dashboard/, { timeout: 4000 }).then(() => true, () => false), 'switching back to Admin lands on the dashboard'); await c.close(); }
+{ const [c, p] = await as('stakeholder'); await p.goto(base + '/insights'); await p.waitForLoadState('networkidle');
+  ok(await visible(p, 'no personal data'), 'stakeholder sees the aggregate insights page'); ok(await p.getByText(/@gmail|enrollment/i).count() === 0, 'insights contain no emails or enrollment numbers');
+  await p.goto(base + '/workspace/users'); await p.waitForLoadState('networkidle'); ok(p.url().includes('/forbidden'), 'stakeholder cannot open the admin user list'); await c.close(); }
 
 // ---- role isolation
 { const [c, p] = await as('captain'); await p.goto(base + '/workspace/dashboard'); await p.waitForLoadState('networkidle'); ok(p.url().includes('/forbidden'), 'captain cannot open the admin console');

@@ -20,11 +20,12 @@
 | Clickjacking / sniffing / caching of private data | CSP `default-src 'none'`, X-Frame-Options, nosniff, HSTS, `no-store` on non-public routes | `SecurityHeadersMiddleware` |
 | Log/ header injection | Correlation id accepted only if `[A-Za-z0-9_-]{8,64}` | `CorrelationIdMiddleware` |
 
+| Role escalation through the `X-Active-Role` header | The header can only select among roles the server's allowlists grant that verified email; everything else is ignored | `MultiRoleTests` |
 | Admin tampering with tournament data | Admin role has **no** mutation endpoint; operations are Scorer-only and tested (`Only_scorers_can_run_operations_admin_is_read_only`) | `OpsTests`, e2e |
 | Lost updates / double-submit scoring | Optimistic `version` on every fixture/team change, all-or-nothing save | `Stale_version_is_rejected…`, SQL harness |
 | Overbooked venue / double-booked team | Clash detector before save | `Scheduling_detects_venue_and_team_clashes…`, e2e |
 | Secrets in the browser | Only `VITE_SUPABASE_URL`, anon key and API URL; DB and service keys are server-only | `.env.example` |
-| Mock auth leaking into production | Mock mode requires `VITE_AUTH_MODE=mock`, shows a banner on every page, and the real API never accepts `mock-*` tokens | `apps/frontend/src/lib/config.ts` |
+| Mock auth leaking into production | Mock mode requires `VITE_AUTH_MODE=mock`, shows a banner on every page, and the real API never accepts `mock-*` tokens | `frontend/src/lib/config.ts` |
 | XSS | React escapes output; no `dangerouslySetInnerHTML`; API sends `Content-Security-Policy: default-src 'none'`. Serve the SPA with a CSP (`script-src 'self'`, `connect-src` = API + Supabase) | host config |
 
 ## Operational requirements before production (not yet done)

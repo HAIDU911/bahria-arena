@@ -7,17 +7,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 8.0.x }
-      - run: dotnet restore apps/backend/SportsWeek.sln
-      - run: dotnet build apps/backend/SportsWeek.sln -c Release --no-restore
-      - run: dotnet test apps/backend/Tests -c Release --no-build
-      - run: dotnet list apps/backend/SportsWeek.sln package --vulnerable --include-transitive
+      - run: dotnet restore backend/SportsWeek.sln
+      - run: dotnet build backend/SportsWeek.sln -c Release --no-restore
+      - run: dotnet test backend/Tests -c Release --no-build
+      - run: dotnet list backend/SportsWeek.sln package --vulnerable --include-transitive
   frontend:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: apps/frontend } }
+    defaults: { run: { working-directory: frontend } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: apps/frontend/package-lock.json }
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
       - run: npm ci
       - run: npm run typecheck
       - run: npm test

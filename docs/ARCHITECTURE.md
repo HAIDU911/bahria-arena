@@ -17,7 +17,7 @@ Supabase PostgreSQL  (RLS on every table, safe public views, audit triggers, lea
 ```
 
 ## Frontend (React 18 + TypeScript + Vite)
-`apps/frontend/src`: `lib/` (typed API client, auth, hooks, formatting) · `components/` (design-system UI kit, fixtures/bracket, layouts, role guard) · `pages/` (public, auth, captain, ops, admin).
+`frontend/src`: `lib/` (typed API client, auth, hooks, formatting) · `components/` (design-system UI kit, fixtures/bracket, layouts, role guard) · `pages/` (public, auth, captain, ops, admin).
 - Four shells: public site, captain workspace, operator desk, read-only admin console. Routes are guarded by `RequireRole`; the server still enforces every permission.
 - TanStack Query for server state (5 s polling on live data; no retry on 4xx). One `DataState` component renders loading / empty / error / outage for every query.
 - Google sign-in via Supabase Auth (PKCE). The browser holds only the anon key; the role shown in the UI is read from `GET /api/me`, never from the token.

@@ -1,6 +1,6 @@
 # Logic audit — every business rule and the test that proves it
 
-Found during the pre-production audit (🔧 = bug found and fixed). Test names are in `apps/backend/Tests/*.cs` unless noted; DB = `supabase/tests/security_tests.sql`; E2E = `e2e/flows.mjs`.
+Found during the pre-production audit (🔧 = bug found and fixed). Test names are in `backend/Tests/*.cs` unless noted; DB = `supabase/tests/security_tests.sql`; E2E = `e2e/flows.mjs`.
 
 ## Ownership & roles
 | Rule | Test |
@@ -13,6 +13,11 @@ Found during the pre-production audit (🔧 = bug found and fixed). Test names a
 | Non-admins forbidden on every admin read | `Non_admins_are_forbidden_everywhere` |
 | Elevated roles only from allowlist; unverified email never elevated; Gmail alias can't dodge | `Allowlists_control…`, `Unverified_email_never_receives_an_elevated_role`, `Gmail_dots_plus_tags…` |
 | Captain/Admin/Scorer route isolation in the UI | `RequireRole guard` tests, E2E "captain cannot open the admin console" |
+
+| 🔧 A client may only choose an *active role* the allowlists already grant its verified email; asking for anything else falls back to the primary role | `A_client_can_never_claim_a_role_it_was_not_granted`, `Provisioning_reports_every_allowed_role…` |
+| Stakeholders see aggregate counts only (exact field whitelist) | `Insights_are_for_stakeholders_and_admins_only…` |
+| The owner's real accounts map to Admin / Scorer / Captain; Gmail variants map to the same mailbox; lookalikes and unverified emails never elevate | `OwnerConfigurationTests` |
+| 🔧 Database rows map onto records by name (snake_case, any order) — Dapper's own mapping would have failed on every query | `RecordMapperTests`, SQL harness `query_shapes.py` (44 queries) |
 
 ## Registration
 | Rule | Test |

@@ -1,30 +1,17 @@
-# Environment & local secrets
+# secrets & local config — never commit
 .env
 .env.*
-**/.env
-**/.env.*
 !.env.example
-!**/.env.example
-
-# ASP.NET Core / .NET build artifacts & local overrides
-**/bin/
-**/obj/
-*.user
-*.suo
-.vs/
-apps/backend/Api/appsettings.Development.json
-apps/backend/Api/appsettings.Local.json
-
-# Node / Vite / Playwright
-**/node_modules/
-apps/frontend/dist/
-apps/frontend/.vite/
-e2e/playwright-report/
-e2e/test-results/
-playwright-report/
-test-results/
-
-# OS & editor clutter
-.DS_Store
-Thumbs.db
-*.log
+frontend/.env.local
+frontend/.env.*.local
+!frontend/.env.mock
+backend/Api/appsettings.Development.json
+supabase/local/
+*.local.sql
+client_secret*.json
+*.pem
+# build output
+bin/
+obj/
+node_modules/
+dist/

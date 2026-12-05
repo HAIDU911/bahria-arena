@@ -1,160 +1,143 @@
-<div align="center">
+# SportWeek Bahria
 
-# Bahria Arena
+**Live scoreboard, captain portal, scorer operations desk and read-only admin console for Bahria University Sports Week.**
 
-**Tournament operations for Bahria University Sports Week — live scoreboard, captain portal, operator desk, and a read-only admin console.**
+Four workspaces, one database: spectators follow fixtures, brackets and standings without an account; captains register teams; scorers run the tournament; admins audit it.
 
-[![CI](https://github.com/HAIDU911/bahria-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/HAIDU911/bahria-arena/actions/workflows/ci.yml)
-[![Backend tests](https://img.shields.io/badge/backend%20tests-108%20xUnit-512BD4)](apps/backend/Tests)
-[![Frontend tests](https://img.shields.io/badge/frontend%20tests-47%20Vitest-6E9F18)](apps/frontend/src)
-[![Stack](https://img.shields.io/badge/stack-React%2018%20%C2%B7%20ASP.NET%20Core%208%20%C2%B7%20Postgres-2F2F2F)](#tech-stack)
-[![Auth](https://img.shields.io/badge/auth-Google%20OIDC%20via%20Supabase-3ECF8E)](docs/INTEGRATIONS.md)
+`React 18 + TypeScript + Vite` · `ASP.NET Core 8` · `Supabase (PostgreSQL 16 + Google OAuth)` · `Dapper/Npgsql` · no Docker
 
-[Quick start](#quick-start) · [Screenshots](#screenshots) · [Architecture](#architecture) · [API](#api-surface) · [Docs](docs) · [Roadmap](docs/ROADMAP.md)
-
-</div>
-
-![Bahria Arena home page](docs/screenshots/home.png)
+![Home — live scoreboard](docs/screenshots/01-home.png)
 
 ---
 
-## What it is
+## What each role can do
 
-Bahria Arena runs a whole campus sports week from one place:
+| Role | Who | Can do |
+|---|---|---|
+| **Visitor** | anybody | Watch live scores, fixtures, brackets, standings and approved team names. No login. |
+| **Captain** | any Gmail not on the allowlists | Register and withdraw their own teams (idempotent, validated), see their fixtures and notifications. |
+| **Scorer** | allowlisted Gmail | Everything operational: review teams, open/close registration, draw brackets, schedule with clash detection, live scoring, walkovers, withdrawals, regeneration. |
+| **Admin** | allowlisted Gmail | **Read-only**: dashboard, users, participants, teams, departments, audit log, audited CSV exports. PII masked by default. No write endpoints exist. |
 
-- **Public scoreboard** — live scores, fixtures, brackets and standings, no account needed.
-- **Captain portal** — register a team and roster, withdraw, follow your fixtures and notifications.
-- **Operator desk** (`Scorer`) — approve teams, generate deterministic brackets, schedule around venue and team clashes, run the clock and record results.
-- **Admin console** (`Admin`) — strictly read-only: dashboards, directories, departments, append-only audit log and audited CSV exports. PII is masked by default.
-- **Rules that hold** — immutable resolved results, one active team per captain per tournament, optimistic concurrency, and every mutation written to a hash-chained audit log.
+Roles are granted **only** by the server (allowlists in configuration); the browser cannot choose or upgrade one. If an account holds two roles, the sidebar offers *Acting as* to switch — the server re-verifies on every request.
 
-## Screenshots
+## Screens
 
-| Order of play | Bracket |
-| --- | --- |
-| ![Fixtures](docs/screenshots/fixtures.png) | ![Bracket](docs/screenshots/bracket.png) |
+| Home (desktop) | Home (mobile) |
+|---|---|
+| ![Home](docs/screenshots/01-home.png) | ![Home mobile](docs/screenshots/02-home-mobile.png) |
 
-## Tech stack
+| Tournament bracket | Captain — register a team |
+|---|---|
+| ![Bracket](docs/screenshots/04-tournament-bracket.png) | ![Captain registration](docs/screenshots/09-captain-register.png) |
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | React 18 · TypeScript · Vite 5 · React Router 7 · TanStack Query 5 |
-| Backend | ASP.NET Core 8 minimal APIs · .NET 8 · clean architecture (`Domain` / `Application` / `Contracts` / `Infrastructure` / `Api`) |
-| Data | Supabase PostgreSQL 16 · Dapper + Npgsql · parameterized SQL only · optimistic `version` checks |
-| Identity | Supabase Auth (Google OIDC, PKCE) · server-side role allowlists · JWT via JWKS |
-| Quality | xUnit (108) · Vitest + Testing Library (47) · Playwright (35 flows) · DTO contract check · PostgreSQL 16 security harness · gitleaks |
+| Scorer — team review | Scorer — manage a tournament |
+|---|---|
+| ![Team review](docs/screenshots/11-ops-review.png) | ![Ops management](docs/screenshots/12-ops-manage.png) |
 
-## Roles
+| Admin — dashboard | Admin — users (masked PII) |
+|---|---|
+| ![Admin dashboard](docs/screenshots/13-admin-dash.png) | ![Admin users](docs/screenshots/14-admin-users.png) |
 
-Roles are **never** chosen by the browser and **never** trusted from token claims. On every request
-`RoleProvisioner` resolves the verified, canonicalized email against server-side allowlists
-(`Admin` → `Scorer` → `Stakeholder` → `Captain`) and caches the answer for 60 seconds.
+### Five home designs
 
-| Role | Workspace | Can do |
-| --- | --- | --- |
-| Public | `/` `/sports` `/tournaments` `/fixtures` `/leaderboards` `/teams` | Watch live scores, fixtures, brackets, standings |
-| Captain | `/captain/*` | Register/withdraw own teams (`Idempotency-Key`, roster validation) |
-| Scorer | `/ops/*` | Full tournament operations: catalog, lifecycle, review, brackets, scheduling, live scoring |
-| Admin | `/workspace/*` | Read-only dashboards, directories, audit log, audited exports — **no write endpoints exist** |
-| Stakeholder | `/` | Reserved role; lands on the public scoreboard |
+The public home page ships with five interchangeable designs (`/preview/1` … `/preview/5`, or set `VITE_HOME_VARIANT`); see [`frontend/README.md`](frontend/README.md). Screens are captured against the dev mock API, so they carry the *DEV MOCK MODE* badge.
 
-## Architecture
+<details>
+<summary>Preview all five designs</summary>
 
-```mermaid
-flowchart TD
-    B["Browser · React 18 / Vite<br/>Supabase Auth (Google, PKCE)"] -->|"HTTPS JSON + Bearer token"| M
-    subgraph API["ASP.NET Core 8 API"]
-        M["CorrelationId → ExceptionShield → SecurityHeaders → CORS → JWT → RateLimiter → Role authZ"]
-        A["Application · use cases, validation, masking, CSV safety, role provisioning"]
-        D["Domain · brackets, seeding, byes, advancement, clash detection (zero dependencies)"]
-        I["Infrastructure · Dapper + Npgsql, append-only audit, email outbox"]
-        M --> A --> D --> I
-    end
-    I --> DB[("Supabase PostgreSQL<br/>RLS · public views without PII<br/>audit immutability triggers")]
+| 1 — Stadium board | 2 — Bulletin | 3 — Split |
+|---|---|---|
+| ![Design 1](docs/screenshots/home-design-1.png) | ![Design 2](docs/screenshots/home-design-2.png) | ![Design 3](docs/screenshots/home-design-3.png) |
+
+| 4 — Fixture-led | 5 — Compact (desktop / mobile) |
+|---|---|
+| ![Design 4](docs/screenshots/home-design-4.png) | ![Design 5](docs/screenshots/home-design-5.png) |
+
+</details>
+
+## How it fits together
+
+```
+browser ──Supabase JS (Google OAuth, JWT)──► Supabase Auth
+   │
+   └──fetch + Bearer JWT──► ASP.NET Core 8 API ──Dapper/Npgsql──► Supabase PostgreSQL
+                              │  verifies the JWT (JWKS), maps email → server-side role
+                              │  domain rules live here, not in the browser
+                              └─ audit_events, notifications, email_outbox
 ```
 
-### Repository layout
+The database is the second line of defence: RLS policies, safe public views instead of raw tables, and a least-privilege `sportsweek_api` role with no `DELETE` and an append-only audit table.
 
-```text
-apps/
-  frontend/   React + TypeScript SPA (4 role shells, 5 home designs, dev mock API)
-  backend/    SportsWeek.sln — Domain · Application · Contracts · Infrastructure · Api · Tests
-supabase/     migrations 0001–0008, seed, security tests, SQL harness, runbooks
-e2e/          Playwright browser flows
-tools/        check_contract.py — C# DTOs vs TypeScript types
-docs/         architecture, API, security, integrations, logic audit, roadmap
-```
+| Path | Contents |
+|---|---|
+| `frontend/` | React app: 4 shells, 30+ routes, design system, bracket view, role guards, dev mock API |
+| `backend/` | `Domain` engine · `Application` services · `Infrastructure` Dapper stores · `Api` endpoints · `Tests` (136) |
+| `supabase/` | Migrations `0001`–`0008`, one-paste `setup/setup_all.sql`, RLS/security tests, SQL harness, runbooks |
+| `e2e/` | Playwright browser flows |
+| `tools/` | `check_contract.py` — fails CI if frontend types drift from backend DTOs |
+| `docs/` | Setup, integrations, logic audit, API, architecture, security, roadmap |
 
-## Quick start
+## Run it locally
 
-### 1. See the UI in 30 seconds (no Supabase, no .NET)
+Full walkthrough — including the Supabase/Google dashboard checklist and a troubleshooting table — is in **[`docs/LOCAL_SETUP.md`](docs/LOCAL_SETUP.md)**.
 
 ```bash
-cd apps/frontend
-npm install
+# 1. database: paste supabase/setup/setup_all.sql into the Supabase SQL editor
+#    (change the API role password in 0005 first). Do NOT run seed.sql for real data.
 
-npm run mock-api     # terminal 1 — in-memory API on :5000
-npm run dev:mock     # terminal 2 — UI on :5173 with a role picker (Captain / Scorer / Admin)
+# 2. API  →  http://localhost:5000
+cd backend && dotnet restore && dotnet run --project Api
+#    config via env vars or backend/Api/appsettings.Development.json:
+#    Supabase:Url, ConnectionStrings:Supabase, Auth:Admins:0, Auth:Scorers:0, Cors:Origins:0
+
+# 3. site  →  http://localhost:5173
+cd frontend && cp .env.example .env.local   # Supabase URL, anon key, API base
+npm install && npm run dev
 ```
 
-Open <http://localhost:5173>. Mock mode shows a banner and never ships in a production build.
+`GET /health` is liveness; `GET /health/ready` reports database reachability **and** whether the schema is migrated. The site shows *Temporarily offline* whenever the API cannot answer — `powershell -ExecutionPolicy Bypass -File scripts/diagnose.ps1` names the failing layer.
 
-### 2. Run the real stack
+### Preview the UI without a database
 
 ```bash
-cp .env.example .env                               # placeholders only; never commit .env
-# apply supabase/migrations/0001 … 0008 in order (change the 0005 password first)
-
-cd apps/backend && dotnet restore && dotnet run --project Api    # http://localhost:5000
-cd apps/frontend && npm install && npm run dev                   # http://localhost:5173
+cd frontend
+npm run mock-api     # terminal 1: fake data on :5000
+npm run dev:mock     # terminal 2: role picker (captain / scorer / admin)
 ```
 
-Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL` and `VITE_AUTH_MODE=supabase`
-in `apps/frontend/.env.local`; backend settings live in `apps/backend/Api/appsettings.Development.json`
-(gitignored) or environment variables. Full walkthrough: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
+Mock mode is development-only: the production build refuses to run with `VITE_AUTH_MODE=mock`.
 
-## API surface
+## Verification
 
-| Area | Endpoints |
-| --- | --- |
-| Public (rate-limited) | `/api/public/home`, `/sports`, `/tournaments`, `/tournaments/{id}/fixtures`, `/standings`, `/fixtures`, `/teams`, `/leaderboards/overall` |
-| Identity | `GET /api/me` |
-| Captain | `/api/captain/teams`, `/fixtures`, `/notifications`, `POST /api/captain/tournaments/{id}/teams`, `POST …/teams/{id}/withdraw` |
-| Operator (`Scorer`) | `/api/ops/sports`, `/tournaments`, `/tournaments/{id}/status`, `/teams`, `/teams/{id}/review`, `/fixtures/generate`, `/fixtures/{id}/schedule|start|live|result`, `/regeneration/preview|confirm` |
-| Admin (`Admin`, read-only) | `/api/admin/dashboard`, `/users`, `/users/{id}?reveal=true`, `/participants`, `/teams`, `/departments`, `/audit`, `POST /exports/users|participants` |
-| Ops | `GET /health`, `GET /health/ready` |
+Measured on this checkout (Windows, .NET SDK 11 building the `net8.0` projects, Node 25):
 
-Errors are `{ code, message, fieldErrors, correlationId }` and every response carries `X-Correlation-Id`.
-
-## Testing
-
-```bash
-cd apps/backend  && dotnet test Tests                       # 108 xUnit tests + ~2,500 simulated tournaments
-cd apps/frontend && npm run typecheck && npm test && npm run build
-python3 tools/check_contract.py                             # C# DTOs ↔ TypeScript types
-```
-
-CI (`.github/workflows/ci.yml`) runs all of the above plus a PostgreSQL 16 migration/security harness
-and a `gitleaks` secret scan on every push and pull request.
-
-## Security highlights
-
-- **Server-side authorization** — JWT verified through Supabase JWKS; roles come from database + allowlists, never from the client.
-- **Least privilege** — the API connects as `sportsweek_api` (no DDL, no `auth` schema, append-only `audit_events`).
-- **PII discipline** — emails and enrollment numbers masked by default; `reveal=true` and sensitive exports are audited and fail closed.
-- **Integrity** — immutable resolved fixtures, forward-only migrations, optimistic `version` checks, CSV formula-injection guards.
-
-Full threat register: [docs/SECURITY.md](docs/SECURITY.md).
+| Check | Command | Result |
+|---|---|---|
+| Backend build | `dotnet build backend/Api/SportsWeek.Api.csproj` | ✅ 0 warnings, 0 errors |
+| Backend tests (engine, security, roles, ops, catalog, email, row mapper) | `dotnet test backend/Tests` | ✅ 136 passed |
+| Frontend types | `npm run typecheck` | ✅ clean |
+| Frontend tests | `npm test` | ✅ 48 passed (5 files) |
+| Frontend production build | `npm run build` | ✅ built, 576 kB JS / 57 kB CSS |
+| Contract drift (frontend types ↔ backend DTOs) | `python tools/check_contract.py` | ✅ 0 drift |
+| Database migrations + RLS tests | Supabase SQL editor / harness | ⚠ run against your own project — see `docs/LOCAL_SETUP.md` |
+| Browser end-to-end flows | `e2e/` (Playwright) | ⚠ not run in this checkout |
 
 ## Documentation
 
-| Document | Contents |
-| --- | --- |
-| [Architecture](docs/ARCHITECTURE.md) | Layers, data flow, design decisions |
-| [API reference](docs/API.md) | Request/response shapes |
-| [Security](docs/SECURITY.md) | Threat register and pre-production checklist |
-| [Integrations](docs/INTEGRATIONS.md) | Supabase, Google OAuth, email provider setup |
-| [Logic audit](docs/LOGIC_AUDIT.md) | Every business rule ↔ its test |
-| [Roadmap](docs/ROADMAP.md) | Status and known gaps |
+| Doc | What it answers |
+|---|---|
+| [`docs/LOCAL_SETUP.md`](docs/LOCAL_SETUP.md) | Run the real stack on your machine, who signs in as what, every symptom and its fix |
+| [`docs/INTEGRATIONS.md`](docs/INTEGRATIONS.md) | Where every Supabase / Google / email key goes |
+| [`docs/LOGIC_AUDIT.md`](docs/LOGIC_AUDIT.md) | Every tournament rule mapped to the test that proves it |
+| [`docs/API.md`](docs/API.md) | Endpoints, error contract, idempotency |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layers, data flow, invariants |
+| [`docs/SECURITY.md`](docs/SECURITY.md) | Threat model, RLS, least privilege, PII masking |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | What is deliberately not built yet |
 
-<div align="center"><sub>Built for Bahria University Sports Week · deployment and hosting are planned separately.</sub></div>
+## Security notes
+
+- Secrets never live in the repo: `.env*`, `appsettings.Development.json`, `supabase/local/` and client-secret files are git-ignored.
+- The publishable (anon) key is public by design — it can only do what RLS and the safe views allow.
+- Only the server decides a role, and every query is scoped to the authenticated user.
+- Exports are audited; PII is masked for admins by default.

@@ -2,8 +2,8 @@
 """Fails if the frontend TypeScript types drift from the backend C# DTOs (field names, camelCase JSON)."""
 import re, sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
-cs = (root / 'apps/backend/Contracts/Dtos.cs').read_text()
-ts = (root / 'apps/frontend/src/lib/types.ts').read_text()
+cs = (root / 'backend/Contracts/Dtos.cs').read_text()
+ts = (root / 'frontend/src/lib/types.ts').read_text()
 
 def split_top(s, sep=','):
     out, depth, cur = [], 0, ''
@@ -42,7 +42,7 @@ pairs = {  # TS interface -> C# record
  'LeaderboardRow': 'PublicLeaderboardRow', 'StandingRow': 'StandingRow', 'FeedFixture': 'FeedFixtureDto', 'PlayerInput': 'PlayerInput', 'RegisterTeamRequest': 'RegisterTeamRequest',
  'CaptainTeam': 'CaptainTeamDto', 'Notification': 'NotificationDto', 'OpsTournament': 'OpsTournamentDto', 'OpsFixture': 'OpsFixtureDto', 'RegenerationPreview': 'RegenerationPreviewDto',
  'WithdrawResult': 'WithdrawResultDto', 'UserSummary': 'UserSummaryDto', 'OwnedTeam': 'OwnedTeamDto', 'AuditEvent': 'AuditEventDto', 'Participant': 'ParticipantDto',
- 'TeamSummary': 'TeamSummaryDto', 'SportAdmin': 'SportAdminDto', 'SportSummary': 'SportSummaryDto', 'Dashboard': 'DashboardDto', 'DepartmentStat': 'DepartmentStatDto', 'NamedCount': 'NamedCount',
+ 'TeamSummary': 'TeamSummaryDto', 'SportAdmin': 'SportAdminDto', 'SportSummary': 'SportSummaryDto', 'Insights': 'InsightsDto', 'Dashboard': 'DashboardDto', 'DepartmentStat': 'DepartmentStatDto', 'NamedCount': 'NamedCount',
 }
 bad = 0
 def report(msg): 
