@@ -127,6 +127,7 @@ Measured on this checkout (Windows, .NET SDK 11 building the `net8.0` projects, 
 
 | Doc | What it answers |
 |---|---|
+| [`docs/SETUP.md`](docs/SETUP.md) | Step-by-step setup: mock mode, full stack, checks and troubleshooting |
 | [`SRS.md`](SRS.md) | Software Requirements Specification: scope, users, functional and non-functional requirements |
 | [`docs/LOCAL_SETUP.md`](docs/LOCAL_SETUP.md) | Run the real stack on your machine, who signs in as what, every symptom and its fix |
 | [`docs/INTEGRATIONS.md`](docs/INTEGRATIONS.md) | Where every Supabase / Google / email key goes |
