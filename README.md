@@ -127,6 +127,7 @@ Measured on this checkout (Windows, .NET SDK 11 building the `net8.0` projects, 
 
 | Doc | What it answers |
 |---|---|
+| [`SRS.md`](SRS.md) | Software Requirements Specification: scope, users, functional and non-functional requirements |
 | [`docs/LOCAL_SETUP.md`](docs/LOCAL_SETUP.md) | Run the real stack on your machine, who signs in as what, every symptom and its fix |
 | [`docs/INTEGRATIONS.md`](docs/INTEGRATIONS.md) | Where every Supabase / Google / email key goes |
 | [`docs/LOGIC_AUDIT.md`](docs/LOGIC_AUDIT.md) | Every tournament rule mapped to the test that proves it |
@@ -141,3 +142,8 @@ Measured on this checkout (Windows, .NET SDK 11 building the `net8.0` projects, 
 - The publishable (anon) key is public by design — it can only do what RLS and the safe views allow.
 - Only the server decides a role, and every query is scoped to the authenticated user.
 - Exports are audited; PII is masked for admins by default.
+
+## Contributors
+
+- [@HAIDU911](https://github.com/HAIDU911)
+- [@soomromustafa](https://github.com/soomromustafa)
